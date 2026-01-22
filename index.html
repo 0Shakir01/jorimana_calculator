@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Plot Installment & Penalty Calculator</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121b2e;
+      --muted:#93a4c7;
+      --text:#e9f0ff;
+      --border:#24314f;
+      --accent:#5dd6ff;
+      --accent2:#7c5cff;
+      --danger:#ff5d5d;
+      --ok:#39d98a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(124,92,255,.35), transparent 55%),
+                  radial-gradient(900px 600px at 80% 30%, rgba(93,214,255,.25), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+    }
+    @media (max-width: 880px){
+      .wrap{grid-template-columns:1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), var(--card);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .card header{
+      padding:18px 18px 14px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .title{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .content{ padding:18px; }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 560px){
+      .grid{grid-template-columns:1fr}
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px;
+    }
+    input, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background:#0e1628;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus, select:focus{
+      border-color: rgba(93,214,255,.5);
+      box-shadow: 0 0 0 3px rgba(93,214,255,.12);
+    }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:10px;
+      line-height:1.45;
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+    button{
+      cursor:pointer;
+      border:none;
+      border-radius:12px;
+      padding:11px 14px;
+      font-weight:600;
+      color:#06101d;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    button.secondary{
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .result{
+      padding:18px;
+      display:grid;
+      gap:10px;
+    }
+    .kv{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      background: rgba(0,0,0,.12);
+    }
+    .k{ color: var(--muted); font-size:12px; }
+    .v{ font-weight:700; }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.04);
+      font-size:13px;
+      color: var(--muted);
+    }
+    .dot{
+      width:10px;height:10px;border-radius:99px;background:var(--ok);
+      box-shadow:0 0 0 4px rgba(57,217,138,.15);
+    }
+    .dot.danger{
+      background:var(--danger);
+      box-shadow:0 0 0 4px rgba(255,93,93,.15);
+    }
+    .small{
+      font-size:12px;
+      color:var(--muted);
+      margin:0;
+      line-height:1.45;
+    }
+    .mono{ font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- INPUT CARD -->
+    <section class="card">
+      <header>
+        <h1 class="title">Plot Installment & Penalty Calculator</h1>
+        <p class="subtitle">
+          Booking month-এর পরের মাস থেকে কিস্তি শুরু ধরবে (ডিফল্ট)। “As of” ফাঁকা রাখলে বর্তমান মাস ধরে হিসাব হবে।
+        </p>
+      </header>
+
+      <div class="content">
+        <div class="grid">
+          <div>
+            <label>Total Price (Tk)</label>
+            <input id="totalPrice" type="number" step="0.01" value="2137500" />
+          </div>
+          <div>
+            <label>Booking Amount (Tk)</label>
+            <input id="bookingAmount" type="number" step="0.01" value="100000" />
+          </div>
+
+          <div>
+            <label>Booking Year</label>
+            <input id="bookingYear" type="number" value="2022" />
+          </div>
+          <div>
+            <label>Booking Month (1-12)</label>
+            <input id="bookingMonth" type="number" min="1" max="12" value="11" />
+          </div>
+
+          <div>
+            <label>Installment Months</label>
+            <input id="installmentMonths" type="number" min="1" value="60" />
+          </div>
+          <div>
+            <label>Total Paid So Far (Tk) <span class="small">(booking সহ মোট)</span></label>
+            <input id="paidSoFar" type="number" step="0.01" value="450000" />
+          </div>
+
+          <div>
+            <label>Penalty Rate (%)</label>
+            <input id="penaltyRate" type="number" step="0.01" value="10" />
+          </div>
+
+          <div>
+            <label>Installments Start</label>
+            <select id="startRule">
+              <option value="next" selected>Next month after booking</option>
+              <option value="same">Same booking month</option>
+            </select>
+          </div>
+
+          <div>
+            <label>As of Year (optional)</label>
+            <input id="asOfYear" type="number" placeholder="Leave blank = current year" />
+          </div>
+          <div>
+            <label>As of Month (1-12) (optional)</label>
+            <input id="asOfMonth" type="number" min="1" max="12" placeholder="Leave blank = current month" />
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="calcBtn">Calculate</button>
+          <button class="secondary" id="resetBtn">Reset</button>
+        </div>
+
+        <p class="hint">
+          
+        </p>
+      </div>
+    </section>
+
+    <!-- RESULT CARD -->
+    <aside class="card">
+      <header>
+        <h2 class="title">Result</h2>
+        <p class="subtitle">Automatic rounding: 2 decimal places</p>
+      </header>
+
+      <div class="result" id="resultBox">
+        <div class="badge" id="statusBadge">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Ready</span>
+        </div>
+
+        <div class="kv"><div class="k">As of (month)</div><div class="v mono" id="rAsOf">—</div></div>
+        <div class="kv"><div class="k">Monthly installment</div><div class="v mono" id="rMonthly">—</div></div>
+        <div class="kv"><div class="k">Installments due (count)</div><div class="v mono" id="rCount">—</div></div>
+        <div class="kv"><div class="k">Due till now</div><div class="v mono" id="rDue">—</div></div>
+        <div class="kv"><div class="k">Paid so far</div><div class="v mono" id="rPaid">—</div></div>
+        <div class="kv"><div class="k">Overdue</div><div class="v mono" id="rOverdue">—</div></div>
+        <div class="kv"><div class="k">Penalty rate</div><div class="v mono" id="rRate">—</div></div>
+        <div class="kv"><div class="k">Penalty</div><div class="v mono" id="rPenalty">—</div></div>
+
+        <p class="small" id="notes"></p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+    // Count months inclusive from (startY,startM) to (endY,endM), months are 1..12
+    function monthsInclusive(startY, startM, endY, endM){
+      return (endY - startY) * 12 + (endM - startM) + 1;
+    }
+
+    function fmtTk(n){
+      const x = round2(n);
+      return x.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Tk";
+    }
+
+    function parseNum(id, fallback=null){
+      const v = document.getElementById(id).value.trim();
+      if(v === "") return fallback;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function setStatus(ok, text){
+      const dot = document.getElementById("statusDot");
+      const t = document.getElementById("statusText");
+      dot.classList.toggle("danger", !ok);
+      t.textContent = text;
+    }
+
+    // ---------- Core calculator (JS version of your Python logic) ----------
+    function calcPlotPenalty({
+      totalPrice,
+      bookingAmount,
+      bookingYear,
+      bookingMonth,
+      installmentMonths,
+      paidSoFar,
+      penaltyRate,
+      asOfYear,
+      asOfMonth,
+      installmentsStartNextMonth
+    }){
+      // Defaults: as-of blank => current month/year
+      const now = new Date();
+      const Y = (asOfYear ?? now.getFullYear());
+      const M = (asOfMonth ?? (now.getMonth() + 1)); // JS month is 0-based
+
+      // Basic validations
+      if(bookingMonth < 1 || bookingMonth > 12) throw new Error("Booking month must be between 1 and 12.");
+      if(M < 1 || M > 12) throw new Error("As-of month must be between 1 and 12.");
+      if(installmentMonths <= 0) throw new Error("Installment months must be greater than 0.");
+      if(totalPrice < 0 || bookingAmount < 0 || paidSoFar < 0) throw new Error("Amounts cannot be negative.");
+
+      totalPrice = round2(totalPrice);
+      bookingAmount = round2(bookingAmount);
+      paidSoFar = round2(paidSoFar);
+      const rate = Number(penaltyRate) / 100; // input as percent
+
+      const remaining = totalPrice - bookingAmount;
+      const monthlyInstallment = round2(remaining / installmentMonths);
+
+      // Determine installment start month/year
+      let startY = bookingYear;
+      let startM = bookingMonth;
+
+      if(installmentsStartNextMonth){
+        startM = bookingMonth + 1;
+        if(startM === 13){ startM = 1; startY += 1; }
+      }
+
+      // Determine due installments count
+      let dueCount = 0;
+      if([Y, M].join("-") >= [startY, startM].join("-")) {
+        dueCount = monthsInclusive(startY, startM, Y, M);
+        dueCount = Math.min(dueCount, installmentMonths);
+        dueCount = Math.max(dueCount, 0);
+      }
+
+      let dueTillNow = round2(dueCount * monthlyInstallment);
+
+      // ---- OPTIONAL: If you want booking included in "Due till now", uncomment this line:
+      // dueTillNow = round2(dueTillNow + bookingAmount);
+
+      let overdue = round2(dueTillNow - paidSoFar);
+      if(overdue < 0) overdue = 0;
+
+      const penalty = round2(overdue * rate);
+
+      return {
+        asOf: `${Y}-${String(M).padStart(2,"0")}`,
+        monthlyInstallment,
+        dueCount,
+        dueTillNow,
+        paidSoFar,
+        overdue,
+        penaltyRatePercent: round2(Number(penaltyRate)),
+        penalty
+      };
+    }
+
+    // ---------- UI wiring ----------
+    function calculate(){
+      try{
+        const data = {
+          totalPrice: parseNum("totalPrice", 0),
+          bookingAmount: parseNum("bookingAmount", 0),
+          bookingYear: parseNum("bookingYear", new Date().getFullYear()),
+          bookingMonth: parseNum("bookingMonth", 1),
+          installmentMonths: parseNum("installmentMonths", 60),
+          paidSoFar: parseNum("paidSoFar", 0),
+          penaltyRate: parseNum("penaltyRate", 10),
+          asOfYear: parseNum("asOfYear", null),
+          asOfMonth: parseNum("asOfMonth", null),
+          installmentsStartNextMonth: (document.getElementById("startRule").value === "next")
+        };
+
+        const r = calcPlotPenalty(data);
+
+        document.getElementById("rAsOf").textContent = r.asOf;
+        document.getElementById("rMonthly").textContent = fmtTk(r.monthlyInstallment);
+        document.getElementById("rCount").textContent = `${r.dueCount} months`;
+        document.getElementById("rDue").textContent = fmtTk(r.dueTillNow);
+        document.getElementById("rPaid").textContent = fmtTk(r.paidSoFar);
+        document.getElementById("rOverdue").textContent = fmtTk(r.overdue);
+        document.getElementById("rRate").textContent = `${r.penaltyRatePercent.toFixed(2)}%`;
+        document.getElementById("rPenalty").textContent = fmtTk(r.penalty);
+
+        const notes = document.getElementById("notes");
+        if(r.overdue === 0){
+          setStatus(true, "No overdue. Penalty = 0");
+          notes.textContent = "Customer paid enough up to this month. No penalty applied.";
+        } else {
+          setStatus(false, "Overdue detected. Penalty applied");
+          notes.textContent = "Penalty is calculated as (Overdue × penalty rate).";
+        }
+      } catch(err){
+        setStatus(false, err.message || "Invalid input");
+      }
+    }
+
+    function resetForm(){
+      document.getElementById("totalPrice").value = "2137500";
+      document.getElementById("bookingAmount").value = "100000";
+      document.getElementById("bookingYear").value = "2022";
+      document.getElementById("bookingMonth").value = "11";
+      document.getElementById("installmentMonths").value = "60";
+      document.getElementById("paidSoFar").value = "450000";
+      document.getElementById("penaltyRate").value = "10";
+      document.getElementById("startRule").value = "next";
+      document.getElementById("asOfYear").value = "";
+      document.getElementById("asOfMonth").value = "";
+
+      document.getElementById("rAsOf").textContent = "—";
+      document.getElementById("rMonthly").textContent = "—";
+      document.getElementById("rCount").textContent = "—";
+      document.getElementById("rDue").textContent = "—";
+      document.getElementById("rPaid").textContent = "—";
+      document.getElementById("rOverdue").textContent = "—";
+      document.getElementById("rRate").textContent = "—";
+      document.getElementById("rPenalty").textContent = "—";
+      document.getElementById("notes").textContent = "";
+      setStatus(true, "Ready");
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    document.getElementById("resetBtn").addEventListener("click", resetForm);
+
+    // auto-calc once on load
+    calculate();
+  </script>
+</body>
+</html>
